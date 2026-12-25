@@ -57,6 +57,7 @@ button:active{background:var(--acc)}
 <div class="p" id="am"><b id="ammo">12</b> / <span id="mag">12</span></div>
 <button id="fire">Feuer</button><button id="jump">Sprung</button><button id="rel">Laden</button><button id="menu">Menü</button>
 </div>
+<div id="err" style="position:fixed;left:8px;right:8px;bottom:4px;z-index:9;pointer-events:none;font-size:12px"></div>
 <div id="shop" hidden><h2></h2><div id="items"></div><button id="close">Los geht’s</button></div>
 <div id="start">
 <div id="nav"><button data-t="play" class="on">Spielen</button><button data-t="guns">Waffen</button><button data-t="prof">Profil</button><button data-t="opt">Optionen</button><button id="go" hidden>Weiter</button></div>
@@ -124,7 +125,7 @@ if(mode==='train'){do{b.x=r();b.z=r()*.8-4;}while(blocked(b.x,b.z));}else{do{b.x
 Object.assign(b,{hp:100,cool:1,see:false,foe:null,think:Math.random()*.25,px:b.x,pz:b.z,check:2,detour:0});b.g.position.set(b.x,0,b.z);b.body.rotation.x=0;}
 function updateBots(dt){
 if(!over){if(mode!=='team'){for(const b of bots)if(b.hp<=0&&b.g.visible&&(b.respawn-=dt)<=0)spawn(b);
-if(P.hp<=0&&(P.respawn-=dt)<=0)Object.assign(P,{x:0,y:0,z:26,vy:0,hp:100});armor=false;setGun(0);openShop();}
+if(P.hp<=0&&(P.respawn-=dt)<=0)Object.assign(P,{x:0,y:0,z:26,vy:0,hp:100});ammo=W.mag;reload=0;}
 if(mode==='train'&&(clock-=dt)<=0){clock=0;over=4;}
 if(mode==='dm'&&Math.max(...kills)>=30)over=4;}
 for(const b of bots){b.line.visible=(b.flash-=dt)>0;
@@ -187,9 +188,10 @@ const box=$('items');box.textContent='';
 const add=(name,cost,on,buy)=>{const b=document.createElement('button');b.textContent=`${name}  ${on?'✓':free||!cost?'gratis':'$'+cost}`;b.className=on?'on':'';b.disabled=!on&&!free&&cost>money;
 b.onclick=()=>{if(on)return;if(!free)money-=cost;buy();renderShop();};box.append(b);};
 WEAPONS.forEach((w,i)=>add(w.n,w.cost,w===W,()=>setGun(i)));add('Schutzweste',1000,armor,()=>armor=true);}
-function openShop(){buying=20;firing=false;jx=jy=0;mid=lid=fid=null;rest();renderShop();$('shop').hidden=false;}
-function closeShop(){buying=0;$('shop').hidden=true;}
-$('close').onclick=closeShop;
+function openShop(){buying=20;firing=false;jx=jy=0;mid=lid=fid=null;rest();renderShop();$('shop').hidden=false;$('shop').style.display='';}
+function closeShop(){buying=0;$('shop').hidden=true;$('shop').style.display='none';}
+$('close').onclick=$('close').onpointerup=$('close').ontouchend=e=>{e.preventDefault();closeShop();run=true;};
+onerror=(m,u,l)=>{$('err').textContent='Fehler: '+m+' (Zeile '+l+')';};
 function doJump(){if(P.ground){P.vy=7.5;P.ground=false;}}
 function doReload(){if(!reload&&ammo<W.mag){reload=W.rel;beep(300,.2,'triangle');}}
 function shoot(){if(reload||cool>0||P.hp<=0||over||buying>0)return;if(!ammo){doReload();return;}
@@ -228,7 +230,7 @@ addEventListener('resize',size);size();
 
 const hits=()=>solids.find(b=>P.x+.4>b.x0&&P.x-.4<b.x1&&P.z+.4>b.z0&&P.z-.4<b.z1&&P.y+1.7>b.y0&&P.y<b.y1-.001);
 function step(dt){
-if(buying>0){if((buying-=dt)<=0)closeShop();else return;}
+if(buying>0){if((buying-=dt)<=0)closeShop();else{$('close').textContent='Los geht’s ('+Math.ceil(buying)+')';return;}}
 if(over&&(over-=dt)<=0)newRound();hurt-=dt;updateBots(dt);
 if(P.hp<=0){popT=0;kick=0;flashT=0;return;}
 let mx=jx+(keys.KeyD||0)-(keys.KeyA||0),mz=jy+(keys.KeyS||0)-(keys.KeyW||0);const l=Math.max(1,Math.hypot(mx,mz));mx*=6*dt/l;mz*=6*dt/l;
@@ -266,10 +268,10 @@ R.clear();R.render(scene,cam);
 if(tab==='guns'){gun.position.set(wide?.35:0,wide?0:.3,-1.5);gun.rotation.set(.1,1.57+spin+t*.5,0);flash.visible=false;R.clearDepth();R.render(gunScene,gunCam);}
 hidden.forEach(b=>b.g.visible=true);}
 let last=performance.now();
-function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;const menu=$('start').style.display!=='none';
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.033,(now-last)/1000);last=now;const menu=$('start').style.display!=='none';
 if(menu!==inMenu){inMenu=menu;$('ui').style.visibility=$('shop').style.visibility=menu?'hidden':'visible';
 if(menu)saved={i:curGun(),ammo,reload};else{if(saved){setGun(saved.i);ammo=saved.ammo;reload=saved.reload;}hero.visible=false;}}
-if(menu){drawMenu(now);requestAnimationFrame(loop);return;}
+if(menu){drawMenu(now);return;}
 if(run)step(dt);
 if(P.hp>0){cam.position.set(P.x,P.y+1.6,P.z);cam.rotation.set(pitch,yaw,0);}else{cam.position.set(0,34,30);cam.rotation.set(-.88,0,0);}
 gun.position.set(cam.aspect<1?.13:.25,-.22+Math.sin(bob)*.008-(reload?.18:0),-.6+kick*.07);gun.rotation.set(kick*.08-(reload?.6:0),.04,0);
@@ -277,7 +279,7 @@ flash.visible=flashT>0;
 $('mag').textContent=W.mag;$('score').textContent=score;$('hp').textContent=P.hp;$('hurt').style.opacity=Math.max(0,hurt*2);
 $('team').textContent=mode==='team'?`Blau ${wins[0]} : ${wins[1]} Rot  |  ${alive(0)} gegen ${alive(1)}`:mode==='dm'?`Blau ${kills[0]} : ${kills[1]} Rot`:`Zeit ${Math.ceil(clock)} s  |  Treffer ${hits_}`;
 $('msg').textContent=over?(mode==='team'?NAME[alive(0)?0:1]+' gewinnt die Runde':mode==='dm'?NAME[kills[0]>=30?0:1]+' gewinnt':`Zeit vorbei! ${score} Figuren, ${hits_} Treffer`):P.hp<=0?(mode==='dm'?'Gleich geht es weiter':'Du bist raus. Zuschauen bis Rundenende'):'';
-R.clear();R.render(scene,cam);if(P.hp>0){R.clearDepth();R.render(gunScene,gunCam);}requestAnimationFrame(loop);}
+R.clear();R.render(scene,cam);if(P.hp>0){R.clearDepth();R.render(gunScene,gunCam);}}
 newRound();requestAnimationFrame(loop);
 </script>
 </body>
