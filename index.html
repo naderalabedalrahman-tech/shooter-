@@ -62,6 +62,16 @@ button:active{background:var(--acc)}
 #dmg{left:50%;top:60%;transform:translateX(-50%);font-size:24px;color:#ff5a4a;text-shadow:0 2px 4px #000;opacity:0}
 #bolt{left:50%;top:calc(50% + 28px);transform:translateX(-50%);width:130px;text-align:center;font-size:12px;text-shadow:0 1px 3px #000}#bolt[hidden]{display:none}
 #bolt div{height:5px;background:#0008;border-radius:3px}#bar{display:block;height:5px;background:var(--acc);border-radius:3px}
+#hurt{box-shadow:inset 0 0 70px 20px #b0100a99;background:none}
+#blood{position:fixed;inset:0;pointer-events:none;opacity:0}
+#dir i{border-width:0 18px 18px}#dir i{left:72px}
+#roster{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:flex;gap:14px;pointer-events:none}
+#roster div{display:flex;gap:3px}#roster span{position:relative;width:28px;text-align:center}
+#roster svg{width:28px;height:28px;border-radius:6px;border:1px solid #fffc;box-sizing:border-box;display:block}
+#roster small{font-size:9px;text-shadow:0 1px 2px #000}
+#roster .tot svg{filter:grayscale(1) brightness(.45)}#roster .tot::after{content:'✕';position:absolute;left:0;right:0;top:2px;font-size:20px;color:#ff4a3a}
+#team{top:calc(52px + env(safe-area-inset-top,0px))}#pop{top:calc(88px + env(safe-area-inset-top,0px))}
+@media (orientation:portrait){#roster{top:calc(92px + env(safe-area-inset-top,0px))}#team{top:calc(138px + env(safe-area-inset-top,0px))}#pop{top:calc(174px + env(safe-area-inset-top,0px))}}
 </style>
 </head>
 <body>
@@ -71,7 +81,7 @@ button:active{background:var(--acc)}
 <div class="p" id="sc">Leben <b id="hp">100</b><br>Abschüsse <span id="score">0</span></div>
 <div id="hurt"></div><div class="p" id="team"></div><div id="msg"></div>
 <div class="p" id="am"><b id="ammo">12</b> / <span id="mag">12</span></div>
-<div id="vig"></div><div id="dir"><i></i></div><div id="dmg"></div><div id="bolt" hidden><span></span><div><b id="bar"></b></div></div><div id="scope" hidden></div><button id="duck">Ducken</button><button id="aim" hidden>Zielen</button><button id="fire">Feuer</button><button id="jump">Sprung</button><button id="bomb" hidden>Bombe halten</button><button id="rel">Laden</button><button id="menu">Raus</button>
+<div id="vig"></div><div id="dir"><i></i></div><div id="blood"></div><div id="roster"></div><div id="bolt" hidden><span></span><div><b id="bar"></b></div></div><div id="scope" hidden></div><button id="duck">Ducken</button><button id="aim" hidden>Zielen</button><button id="fire">Feuer</button><button id="jump">Sprung</button><button id="bomb" hidden>Bombe halten</button><button id="rel">Laden</button><button id="menu">Raus</button>
 </div>
 <div id="err" style="position:fixed;left:8px;right:8px;bottom:4px;z-index:9;pointer-events:none;font-size:12px"></div>
 <div id="shop" hidden><h2></h2><div id="items"></div><button id="close">Los geht’s</button></div>
@@ -158,7 +168,7 @@ let crouch=false,zoom=false,eyeH=1.6;
 const eye=e=>new THREE.Vector3(e.x,e===P?P.y+(crouch?.95:1.55):1.55,e.z);
 function sees(a,b){const o=eye(a),d=eye(b).sub(o),len=d.length();ray.set(o,d.normalize());ray.far=len;const r=!ray.intersectObjects(meshes).length;ray.far=Infinity;return r;}
 const blocked=(x,z)=>solids.some(b=>b.y0<1.7&&x+.4>b.x0&&x-.4<b.x1&&z+.4>b.z0&&z-.4<b.z1);
-function damage(e,n,from){if(e.hp<=0||over)return false;e.hp=Math.max(0,e.hp-n);if(e===P&&armor)n=Math.round(n*.6);if(e===P){hurt=.8;beep(110,.25,'sawtooth',.18);$('dmg').textContent='−'+n;if(from){const dx=from.x-P.x,dz=from.z-P.z,c=Math.cos(yaw),si=Math.sin(yaw);$('dir').style.transform='translate(-50%,-50%) rotate('+Math.atan2(dx*c-dz*si,-dx*si-dz*c)+'rad)';}else $('dir').style.transform='translate(-50%,-50%)';if(navigator.vibrate)navigator.vibrate(60);}if(!e.hp){e.respawn=mode==='train'?1.5:3;kills[1-e.team]++;}return e.hp===0;}
+function damage(e,n,from){if(e.hp<=0||over)return false;e.hp=Math.max(0,e.hp-n);if(e===P&&armor)n=Math.round(n*.6);if(e===P){hurt=.6;beep(110,.18,'sawtooth',.1);bleed();if(from){const dx=from.x-P.x,dz=from.z-P.z,c=Math.cos(yaw),si=Math.sin(yaw);$('dir').style.transform='translate(-50%,-50%) rotate('+Math.atan2(dx*c-dz*si,-dx*si-dz*c)+'rad)';}else $('dir').style.transform='translate(-50%,-50%)';if(navigator.vibrate)navigator.vibrate(30);}if(!e.hp){e.respawn=mode==='train'?1.5:3;kills[1-e.team]++;}return e.hp===0;}
 function spawn(b){const r=()=>Math.random()*100-50;
 if(mode==='train'){do{b.x=r();b.z=r()*.8-4;}while(blocked(b.x,b.z));}else{do{b.z=r()*.2;b.x=(b.team?1:-1)*56;}while(blocked(b.x,b.z));}
 Object.assign(b,{hp:100,cool:1,see:false,foe:null,think:Math.random()*.25,px:b.x,pz:b.z,check:2,detour:0});b.g.position.set(b.x,0,b.z);b.body.rotation.x=0;}
@@ -340,6 +350,15 @@ let shx=999,shz=999,slow=0,frames=0,low=false,rezoom=false;
 function fx(now,raw){dust.position.set(cam.position.x+Math.sin(now*.0002),0,cam.position.z+Math.cos(now*.00017));
 const x=cam.position.x,z=cam.position.z;if(Math.hypot(x-shx,z-shz)>6){shx=x;shz=z;sun.position.set(x+22,30,z+12);sun.target.position.set(x,0,z);sun.target.updateMatrixWorld();R.shadowMap.needsUpdate=true;}
 if(!low&&raw<.5){slow+=raw;if(++frames===120){if(slow/120>.028){low=true;R.setPixelRatio(1.15);size();}slow=frames=0;}}}
+function bleed(){const p=[];for(let i=0;i<9;i++){const edge=i%2,x=edge?(Math.random()<.5?Math.random()*14:86+Math.random()*14):Math.random()*100,y=edge?Math.random()*100:(Math.random()<.5?Math.random()*12:88+Math.random()*12),r=6+Math.random()*26;
+p.push(`radial-gradient(circle at ${x}% ${y}%,#8a0303 0 ${r*.45}px,#a80808aa ${r*.7}px,#0000 ${r}px)`);}$('blood').style.background=p.join(',');}
+const NAMES=['Du','Max','Leo','Ben','Tom','Ali','Kai','Nik','Jan','Finn'];
+function face(i){const skin=['#e8b98f','#d9a67e','#b97f55','#f0c7a0','#8d5a3b'][i*3%5],hair=['#2b1d12','#6b4423','#111111','#c99a4a','#4a2c1a'][i*2%5],bg=i<5?'#2f6fc4':'#b8372e';
+return `<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="${bg}"/><path d="M4 32Q6 22 16 22T28 32Z" fill="#2c3328"/><circle cx="16" cy="15" r="8.5" fill="${skin}"/>${i%3?`<path d="M7 14Q7 4 16 4T25 14Q16 9 7 14Z" fill="${hair}"/>`:`<path d="M6 14Q6 3 16 3T26 14Z" fill="#454d36"/>`}<circle cx="13" cy="16" r="1.2"/><circle cx="19" cy="16" r="1.2"/>${i%4===1?`<path d="M10 19Q16 28 22 19Q16 22 10 19Z" fill="${hair}"/>`:'<path d="M13 20h6" stroke="#5a2a20"/>'}</svg>`;}
+let shown='';
+function roster(){const list=[P,...bots],state=mode==='train'?'x':list.map(e=>e.hp>0?1:0).join('');if(state===shown)return;shown=state;
+const one=i=>`<span class="${list[i].hp>0?'':'tot'}">${face(i)}<small>${NAMES[i]}</small></span>`;
+$('roster').innerHTML=mode==='train'?'':'<div>'+[0,1,2,3,4].map(one).join('')+'</div><div>'+[5,6,7,8,9].map(one).join('')+'</div>';}
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);fx(now,(now-last)/1000);const dt=Math.min(.033,(now-last)/1000);last=now;const menu=$('start').style.display!=='none';
 if(menu||reload||P.hp<=0||buying>0||W!==WEAPONS[4])zoom=false;
@@ -350,15 +369,15 @@ if(menu)saved={i:curGun(),ammo,reload};else{if(saved){setGun(saved.i);ammo=saved
 if(menu){drawMenu(now);return;}
 if(run)step(dt);
 if(P.hp>0){eyeH+=((crouch?1:1.6)-eyeH)*.25;cam.position.set(P.x,P.y+eyeH,P.z);cam.rotation.set(pitch,yaw,0);}else{cam.position.set(0,34,30);cam.rotation.set(-.88,0,0);}
-if(hurt>0&&P.hp>0){cam.rotation.z=Math.sin(now*.07)*hurt*.06;cam.rotation.x+=hurt*.025;}
-$('dir').style.opacity=$('dmg').style.opacity=Math.max(0,Math.min(1,hurt*2));
+if(hurt>0&&P.hp>0){cam.rotation.z=Math.sin(now*.05)*hurt*.016;cam.rotation.x+=hurt*.006;}
+$('dir').style.opacity=Math.max(0,Math.min(.6,hurt*1.5));$('blood').style.opacity=Math.max(0,Math.min(.85,hurt*2));
 gun.position.set(cam.aspect<1?.13:.25,-.22+Math.sin(bob)*.008-(reload?.18:0),-.6+kick*.07);gun.rotation.set(kick*.08-(reload?.6:0),.04,0);
 flash.visible=flashT>0;
 let prog=0,label='';if(reload){label='Nachladen';prog=1-reload/W.rel;}else if(W===WEAPONS[4]&&cool>0&&ammo<W.mag){label='Durchladen';prog=1-cool/W.rate;const k=Math.sin(Math.PI*Math.min(1,prog));gun.rotation.z=-k*.45;gun.position.z+=k*.1;gun.position.y-=k*.03;}else gun.rotation.z=0;
 $('bolt').hidden=!label||P.hp<=0;$('bolt').firstChild.textContent=label;$('bar').style.width=prog*100+'%';
 $('mag').textContent=W.mag;$('bomb').hidden=!(mode==='team'&&!planted&&!over&&P.hp>0&&inSite(P));
 if(!over&&plant>0)$('msg').textContent='Bombe wird gelegt '+Math.min(100,Math.round(plant/3*100))+'%';else if(!over&&defuse>0)$('msg').textContent='Rot entschärft '+Math.round(defuse*20)+'%';
-boom.visible=(blast-=.016)>0;if(boom.visible){boom.scale.setScalar((.8-blast)*18+1);boom.material.opacity=blast;}popT-=dt;$('score').textContent=score;$('hp').textContent=P.hp;$('hurt').style.opacity=Math.max(0,hurt*2);
+boom.visible=(blast-=.016)>0;if(boom.visible){boom.scale.setScalar((.8-blast)*18+1);boom.material.opacity=blast;}popT-=dt;roster();$('score').textContent=score;$('hp').textContent=P.hp;$('hurt').style.opacity=Math.max(0,hurt*2);
 $('team').textContent=mode==='team'?`Blau ${wins[0]} : ${wins[1]} Rot  |  ${alive(0)} gegen ${alive(1)}  |  ${planted?'BOMBE '+Math.ceil(fuse):Math.ceil(rtime)+' s'}`:mode==='dm'?`Blau ${kills[0]} : ${kills[1]} Rot`:`Zeit ${Math.ceil(clock)} s  |  Treffer ${hits_}`;
 $('msg').textContent=over?(mode==='team'?result:mode==='dm'?NAME[kills[0]>=30?0:1]+' gewinnt':`Zeit vorbei! ${score} Figuren, ${hits_} Treffer`):P.hp<=0?(mode==='dm'?'Gleich geht es weiter':'Du bist raus. Zuschauen bis Rundenende'):'';
 R.clear();R.render(scene,cam);if(P.hp>0&&!zoom){R.clearDepth();R.render(gunScene,gunCam);}}
