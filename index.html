@@ -141,6 +141,23 @@ button:active{transform:scale(.92);background:var(--acc);color:#06121f}
 #reward{position:fixed;left:50%;top:50%;z-index:9;pointer-events:none;opacity:0}#reward.go{animation:show 1.6s}#reward b{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:42px;color:#ffe27a;text-shadow:0 0 18px #000}
 #reward i{position:absolute;width:11px;height:11px;border-radius:3px;background:var(--c)}#reward.go i{animation:fly 1.3s ease-out forwards}@keyframes show{0%,75%{opacity:1}100%{opacity:0}}@keyframes fly{from{transform:rotate(var(--a)) translateX(0)}to{transform:rotate(var(--a)) translateX(150px) scale(.3)}}
 @media (orientation:portrait){.quests{grid-template-columns:1fr}#start #dailybtn{bottom:auto;top:134px}#start #t-daily{margin:auto auto 6px}}
+/* Menü: passt sich Hoch- und Querformat an und scrollt */
+#start,#start *,#shop,#shop *{touch-action:pan-y}
+#start{display:flex;flex-direction:column;overflow:hidden!important;justify-content:flex-start!important;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
+#head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 10px;flex:none}
+#start #logo{display:block;position:static}#start #wallet{position:static;padding:3px 12px;font-size:13px}
+#start #nav{flex:none;flex-direction:column;flex-wrap:nowrap;gap:4px;padding:4px 8px}#main,#sub{display:flex;gap:4px;justify-content:center}#sub[hidden],#sub button[hidden]{display:none}
+#start #nav button{flex:1;max-width:170px;min-width:0;min-height:40px;text-align:center;padding:6px 2px}#start #sub button{min-height:34px;font-size:11px}#start #nav #go{align-self:center;flex:none;width:170px}
+#scroll{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 10px calc(28px + env(safe-area-inset-bottom,0px))}
+#start #scroll .tab{margin:0;width:100%;max-width:540px;padding:0;gap:6px}#start #scroll .tab[hidden]{display:none}.tab>*{flex-shrink:0}
+.row{flex-wrap:wrap}#start .row button{flex:1;min-width:0;text-align:center}.row span{width:88px}
+.tab h3{margin:4px 0 0;font-size:13px}#start .m{min-height:48px}#t-play .m small{font-size:11px}
+#maps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#start #maps button{flex-direction:column;align-items:stretch;padding:4px}#maps img{width:100%}#maps strong{font-size:11px}#maps small{font-size:10px}
+.skins{grid-template-columns:repeat(4,1fr)}
+#shop{justify-content:safe center;overflow-y:auto;padding:8px 0 calc(16px + env(safe-area-inset-bottom,0px))}#shop>*{flex-shrink:0}
+@media (orientation:landscape){#start #head{position:absolute;right:env(safe-area-inset-right,0px);top:env(safe-area-inset-top,0px);flex-direction:column;align-items:flex-end}
+#start #nav{width:min(600px,72vw);flex-direction:column}#scroll .tab{max-width:min(560px,66vw)!important}#t-play:not([hidden]){display:grid!important;grid-template-columns:1fr 1fr}#t-play>h3,#t-play>#maps,#t-play>p{grid-column:1/-1}#maps img{max-height:64px;object-fit:cover}}
+@media (orientation:portrait){#start{background:linear-gradient(#070c1de6,#0b153399 40%,#070c1de6)}#start[data-tab=skins] #scroll,#start[data-tab=shop] #scroll{padding-top:30vh}}
 </style>
 </head>
 <body>
@@ -155,16 +172,21 @@ button:active{transform:scale(.92);background:var(--acc);color:#06121f}
 <div id="err" style="position:fixed;left:8px;right:8px;bottom:4px;z-index:9;pointer-events:none;font-size:12px"></div>
 <div id="shop" hidden><h2></h2><div id="items"></div><button id="close">Los geht’s</button></div>
 <div id="start">
-<div id="logo">ARENA<b>TRAINING</b> <small>V15</small></div><div id="wallet"></div><button id="dailybtn">🎁 Tägliche Belohnungen</button><div id="reward"></div><div id="nav"><button data-t="play" class="on">Spielen</button><button data-t="maps">Maps</button><button data-t="skins">Skins</button><button data-t="shop">Skin-Shop</button><button data-t="tokens">Tokens +</button><button data-t="guns">Blaster</button><button data-t="prof">Profil</button><button data-t="daily">Missionen</button><button data-t="opt">Optionen</button><button id="go" hidden>Weiter</button></div>
-<div class="tab" id="t-play"><h2>Arena</h2><button id="mapname"></button>
+<div id="head"><div id="logo">ARENA<b>TRAINING</b> <small>V16</small></div><div id="wallet"></div></div><div id="reward"></div>
+<div id="nav"><div id="main"><button data-g="play" data-t="play" class="on">Spielen</button><button data-g="skins" data-t="skins">Skins</button><button data-g="shop" data-go="shop">Shop</button><button data-g="more" data-go="daily">Mehr</button></div>
+<div id="sub"><button data-t="shop">Skins kaufen</button><button data-t="tokens">Tokens</button><button data-t="daily">Missionen</button><button data-t="guns">Blaster</button><button data-t="prof">Profil</button><button data-t="opt">Optionen</button></div><button id="go" hidden>Weiter</button></div>
+<div id="scroll">
+<div class="tab" id="t-play"><h3>1. Map wählen</h3><div id="maps"></div><h3>2. Modus starten</h3>
 <button class="m" data-m="team">5 gegen 5<small>Energiekern auf A aktivieren</small></button>
 <button class="m" data-m="zombie">Roboter-Ansturm<small>Wellen, Bosse und Blaster-Shop</small></button>
 <button class="m" data-m="dm">Deathmatch<small>Wiedereinstieg, bis 30 Punkte</small></button>
 <button class="m" data-m="train">Schießtraining<small>60 Sekunden, Zielscheiben, alle Blaster gratis</small></button>
 <p id="keys">PC: WASD laufen · Maus zielen · Leertaste springen · R laden · C ducken · E Kern · B Shop schließen · M Menü</p><p id="nojs">Nur Dateivorschau? Dann bitte im Browser öffnen.</p></div>
-<div class="tab" id="t-maps" hidden></div><div class="tab" id="t-skins" hidden></div><div class="tab" id="t-shop" hidden></div><div class="tab" id="t-tokens" hidden></div><div id="pay" hidden></div><div class="tab" id="t-guns" hidden></div>
+<div class="tab" id="t-skins" hidden></div><div class="tab" id="t-shop" hidden></div><div class="tab" id="t-tokens" hidden></div><div class="tab" id="t-guns" hidden></div>
 <div class="tab" id="t-prof" hidden><h2>Profil</h2><div id="stats"></div></div>
 <div class="tab" id="t-daily" hidden></div><div class="tab" id="t-opt" hidden><h2>Optionen</h2></div>
+</div>
+<div id="pay" hidden></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -494,8 +516,7 @@ if(id==='city'){R_(0,0,240,130,'#241b52');for(let i=0;i<11;i++){const h=40+i*37%
 else if(id==='desert'){R_(0,0,240,130,'#f2b56b');g.fillStyle='#fff1b8';g.beginPath();g.arc(190,32,18,0,7);g.fill();tri(80,100,120,72,'#b9783f');tri(150,100,80,48,'#d29255');R_(0,100,240,30,'#e3b374');for(const x of[180,200,220])R_(x,66+x%3*8,9,40,'#8f5f36');}
 else{R_(0,0,240,130,'#8fbbe6');for(const[x,h]of[[40,70],[120,90],[205,62]]){tri(x,100,130,h,'#5d7f9e');tri(x,100-h*.62,49,h*.38,'#fff');}R_(0,98,240,32,'#eef6ff');g.fillStyle='#c8d4e0';g.beginPath();g.arc(70,104,26,3.14,0);g.fill();R_(44,95,52,5,'#f06a2a');R_(150,86,44,20,'#f06a2a');for(let i=0;i<50;i++)R_(i*53%240,i*31%130,2,2,'#fff');}
 return c.toDataURL();}
-function fillMaps(){const el=$('t-maps');el.innerHTML='<h2>Map wählen</h2><div id="maps"></div>';for(const id in MAPS){const b=document.createElement('button');b.className=id===mapId?'on':'';b.innerHTML=`<img alt="" src="${preview(id)}"><span><strong>${MAPS[id].name}</strong><small>${MAPS[id].info}</small></span>`;b.onclick=()=>{cfg.map=id;save();loadMap(id);fillMaps();mapLabel();};$('maps').append(b);}}
-function mapLabel(){$('mapname').textContent='Map: '+MAPS[mapId].name;}
+function fillMaps(){$('maps').innerHTML='';for(const id in MAPS){const b=document.createElement('button');b.className=id===mapId?'on':'';b.innerHTML=`<img alt="" src="${preview(id)}"><span><strong>${MAPS[id].name}</strong><small>${MAPS[id].info}</small></span>`;b.onclick=()=>{cfg.map=id;save();loadMap(id);fillMaps();};$('maps').append(b);}}
 loadMap(cfg.map);
 const SITE=new THREE.Vector3(0,0,-27);
 const ring=new THREE.Mesh(new THREE.PlaneGeometry(7,7),new THREE.MeshBasicMaterial({transparent:true,map:tex(128,g=>{g.strokeStyle='#ffd23a';g.lineWidth=8;g.strokeRect(5,5,118,118);g.fillStyle='#ffd23a';g.font='bold 80px sans-serif';g.textAlign='center';g.fillText('A',64,92);})}));ring.rotation.x=-Math.PI/2;ring.position.set(0,.03,-27);scene.add(ring);
@@ -567,7 +588,7 @@ onkeyup=e=>{keys[e.code]=0;if(e.code==='KeyF')firing=false;};
 oncontextmenu=e=>e.preventDefault();
 $('nojs').remove();
 for(const n of['gesturestart','dblclick'])document.addEventListener(n,e=>e.preventDefault());
-document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(!e.target.closest('#start,#shop'))e.preventDefault();},{passive:false});
 $('go').onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}$('start').style.display='none';run=true;};
 for(const m of document.querySelectorAll('.m'))m.onclick=()=>{saved=null;pts=0;gems=0;if(look!==cfg.skin)setSkin(cfg.skin);mode=m.dataset.m;wins[0]=wins[1]=0;money=mode==='dm'?3000:800;armor=false;P.hp=100;setGun(0);newRound();$('go').onclick();};
 $('menu').onclick=()=>{run=false;firing=false;if(document.exitPointerLock)document.exitPointerLock();jx=jy=0;mid=lid=fid=null;rest();$('start').style.display='flex';};
@@ -609,8 +630,8 @@ for(const[label,key,opts]of[['Empfindlichkeit','sens',[['Niedrig',.6],['Mittel',
 const r=document.createElement('div');r.className='row';r.innerHTML=`<span>${label}</span>`;
 for(const[n,v]of opts){const b=document.createElement('button');b.textContent=n;b.className=cfg[key]===v?'on':'';b.onclick=()=>{cfg[key]=v;save();fillOpt();};r.append(b);}el.append(r);}}
 for(const b of document.querySelectorAll('#nav [data-t]'))b.onclick=()=>{tab=b.dataset.t;for(const o of document.querySelectorAll('#nav [data-t]'))o.className=o===b?'on':'';
-for(const t of['play','maps','skins','shop','tokens','guns','prof','daily','opt'])$('t-'+t).hidden=t!==tab;
-if(tab==='guns')fillGuns();if(tab==='maps')fillMaps();if(tab!=='shop'&&look!==cfg.skin)setSkin(cfg.skin);if(tab==='skins')fillSkins();if(tab==='shop')fillShop(cfg.skin);closeDemo();if(tab==='tokens')fillTokens();if(tab==='daily')fillDaily();if(tab==='opt')fillOpt();if(tab==='prof')$('stats').textContent=`Deaktiviert: ${stat.kills} · Rundensiege: ${stat.wins}`;};
+for(const t of['play','skins','shop','tokens','guns','prof','daily','opt'])$('t-'+t).hidden=t!==tab;
+if(tab==='guns')fillGuns();if(tab==='play')fillMaps();navSync();if(tab!=='shop'&&look!==cfg.skin)setSkin(cfg.skin);if(tab==='skins')fillSkins();if(tab==='shop')fillShop(cfg.skin);closeDemo();if(tab==='tokens')fillTokens();if(tab==='daily')fillDaily();if(tab==='opt')fillOpt();if(tab==='prof')$('stats').textContent=`Deaktiviert: ${stat.kills} · Rundensiege: ${stat.wins}`;};
 $('start').onpointerdown=e=>dragX=e.clientX;$('start').onpointermove=e=>{if(dragX!==null){spin+=(e.clientX-dragX)*.012;dragX=e.clientX;}};
 $('start').onpointerup=$('start').onpointercancel=()=>dragX=null;
 function drawMenu(now){const t=now/1000,wide=cam.aspect>1;
@@ -655,7 +676,7 @@ addEventListener('mouseup',e=>{if(e.button===0)firing=false;holding=holding&&loc
 addEventListener('keydown',e=>{if(e.code==='KeyC')$('duck').onpointerdown();if(e.code==='KeyE')holding=true;if(e.code==='KeyB')closeShop();if(e.code==='KeyM')$('menu').onclick();});
 addEventListener('keyup',e=>{if(e.code==='KeyE')holding=false;});
 let dip=0,wasGround=true,tilt=0,sway=0,lastYaw=0;
-mapLabel();$('mapname').onclick=()=>document.querySelector('[data-t="maps"]').click();
+fillMaps();
 R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();$('err').textContent='Grafikspeicher verloren, lade neu …';setTimeout(()=>location.reload(),1500);});
 // ===== Skins =====
 const SKINS={
@@ -731,6 +752,11 @@ function skinFace(id){const k=SKINS[id],g=hex(k.g),a=hex(k.a),hats={helm:`<path 
 return `<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="${hex(k.d)}"/><path d="M3 32Q5 22 16 22T29 32Z" fill="${a}"/><circle cx="16" cy="28" r="2" fill="${g}"/><circle cx="16" cy="15" r="8.5" fill="${hex(k.hat==='ninja'?k.d:k.b)}"/><rect x="9" y="12" width="14" height="6" rx="3" fill="#0d1424"/><path d="M11 15h3M18 15h3" stroke="${g}" stroke-width="2"/>${hats[k.hat]}</svg>`;}
 function card(id,label,sel,fn){const b=document.createElement('button');b.className=(sel?'on':'')+(bank.owned.includes(id)?'':' locked');b.innerHTML=`${skinFace(id)}<span>${SKINS[id].n}</span><em>${label}</em>`;b.onclick=fn;return b;}
 function sparkle(){pickT=performance.now();beep(1200,.25,'sine',.15);}
+function navSync(){const g={play:'play',skins:'skins',shop:'shop',tokens:'shop'}[tab]||'more';
+for(const b of document.querySelectorAll('#main button'))b.className=b.dataset.g===g?'on':'';
+for(const b of document.querySelectorAll('#sub button'))b.hidden=({shop:'shop',tokens:'shop'}[b.dataset.t]||'more')!==g;
+$('sub').hidden=g==='play'||g==='skins';$('start').dataset.tab=tab;$('scroll').scrollTop=0;}
+for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>openTab(b.dataset.go);
 function fillSkins(msg){const el=$('t-skins');el.innerHTML=`<h2>Meine Skins</h2><div class="skins"></div><small>${msg||'Figur mit dem Finger drehen · 🔒 = im Shop kaufen'}</small>`;
 for(const id in SKINS){const own=bank.owned.includes(id);el.querySelector('.skins').append(card(id,own?(bank.sel===id?'✓ Aktiv':'Gekauft'):'🔒 🪙'+SKINS[id].p,bank.sel===id,()=>{if(!own){document.querySelector('[data-t="shop"]').click();setSkin(id);fillShop(id);return;}if(equip(id)){sparkle();fillSkins(SKINS[id].n+' ausgewählt ✓');}else fillSkins('Speichern fehlgeschlagen.');}));}}
 function fillShop(pick=look,msg){const el=$('t-shop'),k=SKINS[pick],own=bank.owned.includes(pick);el.innerHTML=`<h2>Skin-Shop · 🪙 ${bank.tokens}</h2><div class="skins"></div><button id="buy"></button><small>${msg||'Tokens bekommst du im Token-Shop (Demo, ohne echtes Geld)'}</small>`;
@@ -763,21 +789,15 @@ function roll(){if(daily.m.date>=key(nowD()))return;const bonus=MISSIONS.filter(
 function progress(id,n){roll();const q=MISSIONS.find(q=>q.id===id),old=daily.m[id],val=Math.min(q.goal,id==='p'?Math.max(old,n):old+n);if(val===old)return;
 const v={...daily,m:{...daily.m,[id]:val}};if(!writeDaily(v))daily=v;if(val>=q.goal){banner('MISSION GESCHAFFT!');beep(1400,.4,'sine',.15);}}
 function addPts(n){pts+=n;progress('p',pts);}
-function claimDay(){roll();const today=key(nowD()),d=nowD();if(daily.last>=today)return 0;const yest=key(new Date(d.getFullYear(),d.getMonth(),d.getDate()-1)),day=daily.last===yest?daily.day%7+1:1,xp=DAYS[day-1];
-return writeDaily({...daily,last:today,day,xp:daily.xp+xp})?xp:0;}
 function claimMission(id){roll();const q=MISSIONS.find(q=>q.id===id);if(!q||daily.m[id]<q.goal||daily.m.got.includes(id))return 0;return writeDaily({...daily,xp:daily.xp+q.xp,m:{...daily.m,got:[...daily.m.got,id]}})?q.xp:0;}
-const waiting=()=>{roll();return daily.last<key(nowD())||MISSIONS.some(q=>daily.m[q.id]>=q.goal&&!daily.m.got.includes(q.id));};
 function countdown(){const d=nowD(),s=Math.max(0,Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d)/1000)),z=n=>String(n).padStart(2,'0');return z(s/3600|0)+':'+z((s/60|0)%60)+':'+z(s%60);}
 function burstFx(text){const el=$('reward');el.innerHTML='<b>'+text+'</b>'+Array.from({length:18},(_,i)=>`<i style="--a:${i*20}deg;--c:${['#ffd34d','#35e0ff','#ff5ad8','#7dffb0'][i%4]}"></i>`).join('');el.className='';void el.offsetWidth;el.className='go';sparkle();beep(1900,.5,'sine',.12);}
-function fillDaily(){roll();const el=$('t-daily'),free=daily.last<key(nowD()),d=nowD(),yest=key(new Date(d.getFullYear(),d.getMonth(),d.getDate()-1)),running=daily.last===yest||!free,done=running?(free&&daily.day===7?0:daily.day):0,next=free?done+1:0,lvl=1+(daily.xp/500|0);
-el.innerHTML=`<div class="thead"><h2>Tägliche Belohnungen</h2><span class="lvl">Level ${lvl} · ${daily.xp} XP</span></div><div class="bar"><b style="width:${daily.xp%500/5}%"></b></div>
-<div class="week">${DAYS.map((x,i)=>`<div class="${i<done?'got':i+1===next?'now':''}">Tag ${i+1}<b>${i<done?'✓':i===6?'🏆':'🎁'}</b>${x} XP</div>`).join('')}</div>
-<button id="claim" ${free?'':'disabled'}>${free?'Tag '+next+' abholen · +'+DAYS[next-1]+' XP':'Nächste Belohnung in <span id="cd">'+countdown()+'</span>'}</button>
-<div class="thead"><strong>Missionen</strong><small>neu in <span id="cd2">${countdown()}</span></small></div><div class="quests"></div>`;
+function fillDaily(){roll();const el=$('t-daily'),lvl=1+(daily.xp/500|0);
+el.innerHTML=`<div class="thead"><h2>Missionen</h2><span class="lvl">Level ${lvl} · ${daily.xp} XP</span></div><div class="bar"><b style="width:${daily.xp%500/5}%"></b></div><small>Neue Missionen in <span id="cd">${countdown()}</span></small><div class="quests"></div>`;
 for(const q of MISSIONS){const v=daily.m[q.id],got=daily.m.got.includes(q.id),c=document.createElement('div');c.className='quest'+(v>=q.goal?' full':'');c.innerHTML=`<span>${q.i} ${q.n}</span><div class="bar"><b style="width:${v/q.goal*100}%"></b></div><small>${v} / ${q.goal} · ${q.xp} XP</small>`;
 if(v>=q.goal){const b=document.createElement('button');b.textContent=got?'✓ Erhalten':'Abholen';b.disabled=got;b.onclick=()=>{const x=claimMission(q.id);if(x){burstFx('+'+x+' XP');fillDaily();}};c.append(b);}el.querySelector('.quests').append(c);}
-$('claim').onclick=()=>{const x=claimDay();if(x){burstFx('+'+x+' XP');fillDaily();}};}
-setInterval(()=>{if($('start').style.display==='none')return;const t=countdown();for(const id of['cd','cd2'])if($(id))$(id).textContent=t;if(tab==='daily'&&daily.last<key(nowD())&&$('claim')&&$('claim').disabled)fillDaily();$('dailybtn').className=waiting()?'due':'';},1000);
+}
+setInterval(()=>{if($('cd'))$('cd').textContent=countdown();},1000);
 // Kristalle: nur an vom Startpunkt erreichbaren Stellen
 const gemM=new THREE.MeshBasicMaterial({color:0x7ff6ff,toneMapped:false}),crystals=Array.from({length:14},()=>{const m=new THREE.Mesh(new THREE.OctahedronGeometry(.38),gemM);m.visible=false;scene.add(m);return m;});
 let spots=[];
@@ -792,7 +812,7 @@ function skinFx(now){const t=now/1000,k=Math.min(1,(now-pickT)/700),pop=1+Math.s
 sparks_.forEach((o,i)=>{o.visible=k<1&&(tab==='skins'||tab==='shop');if(o.visible){const a=i*.9+k*5,r=.4+k*1.1;o.position.set(hero.position.x+Math.cos(a)*r,(i%7)*.3+k*.7,hero.position.z+Math.sin(a)*r);o.rotation.set(t*8,t*6,0);o.scale.setScalar(1.6*(1-k));}});return (1-k)*(1-k)*6.283;}
 function placePlayer(now){const dead=P.hp<=0;camBack=0;if(cfg.tp&&!dead&&!zoom){const f=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion);ray.set(cam.position,f.clone().multiplyScalar(-1));ray.far=3.4;const h=ray.intersectObjects(meshes)[0];ray.far=Infinity;camBack=h?Math.max(.4,h.distance-.25):3.2;cam.position.addScaledVector(f,-camBack);cam.position.y+=.35;}
 pm.visible=dead||camBack>1;pm.position.set(P.x,P.y+(dead?.2:0),P.z);pm.rotation.set(dead?-1.5:0,yaw+Math.PI,0,'YXZ');pm.scale.y=crouch&&!dead?.7:1;poseSkin(pm,!dead&&Math.hypot(P.vx||0,P.vz||0)>.8,bob*1.2,now/1000);}
-hero.position.set(1.1,0,21.3);setSkin(cfg.skin);wallet();$('dailybtn').onclick=()=>openTab('daily');$('dailybtn').className=waiting()?'due':'';$('wallet').onclick=()=>openTab('tokens');
+hero.position.set(1.1,0,21.3);setSkin(cfg.skin);wallet();navSync();$('wallet').onclick=()=>openTab('tokens');
 $('view').onpointerdown=()=>{cfg.tp=cfg.tp?0:1;save();};addEventListener('keydown',e=>{if(e.code==='KeyV')$('view').onpointerdown();});
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);applyCfg();world(now);fx(now,(now-last)/1000);const dt=Math.min(.033,(now-last)/1000);last=now;const menu=$('start').style.display!=='none';
