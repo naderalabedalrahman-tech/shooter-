@@ -229,6 +229,7 @@ button:active{transform:scale(.92);background:var(--acc);color:#06121f}
 .ladder{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;text-align:center;font-size:18px}.ladder span{opacity:.35;filter:grayscale(1)}.ladder .got{opacity:1;filter:none}.ladder small{display:block;font-size:8px;text-transform:none}.where{text-transform:none;text-align:center}
 .board{display:flex;flex-direction:column;gap:4px}.board div{display:grid;grid-template-columns:28px 24px 1fr auto auto;gap:6px;align-items:center;background:#16264ae6;border-radius:10px;padding:6px 8px;font-size:12px;text-transform:none}.board .you{border:1px solid var(--acc)}.board span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 @media (orientation:portrait){.ladder{grid-template-columns:repeat(4,1fr)}}
+.auth{display:flex;flex-wrap:wrap;gap:6px;align-items:center;text-transform:none;background:#0f1a3be6;border-radius:14px;padding:8px}.auth b,.auth small{width:100%}.auth input{width:100%;box-sizing:border-box;font:16px system-ui;padding:8px 10px;border-radius:10px;border:1px solid #35e0ff66;background:#0008;color:#fff;user-select:text;-webkit-user-select:text}#start .auth button{flex:1;min-height:38px;text-align:center}
 </style>
 </head>
 <body>
@@ -243,7 +244,7 @@ button:active{transform:scale(.92);background:var(--acc);color:#06121f}
 <div id="err" style="position:fixed;left:8px;right:8px;bottom:4px;z-index:9;pointer-events:none;font-size:12px"></div>
 <div id="shop" hidden><h2></h2><div id="items"></div><button id="close">Los geht’s</button></div>
 <div id="start">
-<div id="head"><div id="logo">ARENA<b>TRAINING</b> <small>V22</small></div><div id="chips"><button id="me"></button><div id="wallet"></div></div></div><div id="reward"></div>
+<div id="head"><div id="logo">ARENA<b>TRAINING</b> <small>V23</small></div><div id="chips"><button id="me"></button><div id="wallet"></div></div></div><div id="reward"></div>
 <div id="nav"><div id="main"><button data-g="play" data-t="play" class="on">Spielen</button><button data-g="skins" data-t="skins">Skins</button><button data-g="shop" data-go="shop">Shop</button><button data-g="more" data-go="daily">Mehr</button></div>
 <div id="sub"><button data-t="shop">Skins kaufen</button><button data-t="tokens">Tokens</button><button data-t="daily">Missionen</button><button data-t="guns">Blaster</button><button data-t="prof">Profil</button><button data-t="board">Rangliste</button><button data-t="opt">Optionen</button><button data-t="online" hidden>Online</button></div><button id="go" hidden>Weiter</button></div>
 <div id="scroll">
@@ -964,7 +965,7 @@ function showProfile(){NAMES[0]=profile.name==='Spieler'?'Du':profile.name.repla
 function fillProfile(){roll();const el=$('t-prof'),lvl=1+(daily.xp/500|0);
 el.innerHTML=`<div class="pcard"><div class="pic">${avatar()}</div><div class="pinfo"><label for="pname">Spielername</label><input id="pname" maxlength="14" autocomplete="off"><div class="lv">Missions-XP: ${daily.xp}</div></div></div>
 ${rankCard()}<div class="stats">${[['🤖',stat.kills,'Deaktiviert'],['🏆',stat.wins,'Rundensiege'],['🌊',stat.best||0,'Beste Welle'],['⭐',daily.xp,'XP gesamt'],['🎭',bank.owned.length+' / '+Object.keys(SKINS).length,'Skins'],['🪙',bank.tokens,'Tokens']].map(a=>`<div><i>${a[0]}</i><b>${a[1]}</b><small>${a[2]}</small></div>`).join('')}</div><h3>Profilbild</h3><div class="pics"></div>`;
-const n=$('pname');n.value=profile.name;n.onkeydown=n.onkeyup=e=>{e.stopPropagation();if(e.key==='Enter')n.blur();};n.onchange=()=>{saveProfile({...profile,name:n.value.trim().slice(0,14)||'Spieler'});syncCareer();n.value=profile.name;};
+authBox();const n=$('pname');n.value=profile.name;n.onkeydown=n.onkeyup=e=>{e.stopPropagation();if(e.key==='Enter')n.blur();};n.onchange=()=>{saveProfile({...profile,name:n.value.trim().slice(0,14)||'Spieler'});syncCareer();n.value=profile.name;};
 for(const id of bank.owned){const b=document.createElement('button');b.className=profile.pic===id?'on':'';b.innerHTML=skinFace(id);b.title=SKINS[id].n;b.onclick=()=>{saveProfile({...profile,pic:id});sparkle();fillProfile();};el.querySelector('.pics').append(b);}}
 // ===== Online-Multiplayer (PeerJS: WebRTC, ein Spieler ist Host) =====
 const NET_ID='arenatraining-v21-',SLOTS=6,MAXP=8,GOAL=20;
@@ -1058,37 +1059,48 @@ const need=l=>100+(l-1)*20,levelOf=xp=>{let l=1,r=Math.max(0,xp|0);while(l<100&&
 const SRV=()=>{const s=window.ARENA_SERVER||{};return s.url&&s.key?s:null;};
 const jget=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 let career=null,ticket=null,netState='';
-function loadCareer(){if(SRV())return jget('career_cache')||{xp:0,wins:0,losses:0,matches:0};
+function loadCareer(){if(signedIn())return jget('career_cache')||{xp:0,wins:0,losses:0,matches:0};
 const c=jget('career')||{xp:daily.xp,wins:0,losses:0,matches:0};return{xp:c.xp|0,wins:c.wins|0,losses:c.losses|0,matches:c.matches|0};}
 function levelFx(oldXp,newXp){const a=levelOf(oldXp).level,b=levelOf(newXp).level;if(b<=a)return;const r=rankOf(b),up=r!==rankOf(a);burstFx(up?r[2]+' Neuer Rang: '+r[1]:'⬆ Level '+b);if(up)setTimeout(()=>burstFx('⬆ Level '+b),1700);}
-function setCareer(p){if(!p||typeof p.xp!=='number')return;const old=career.xp;career={xp:p.xp,wins:p.wins,losses:p.losses,matches:p.matches};jset(SRV()?'career_cache':'career',career);levelFx(old,career.xp);if(tab==='prof')fillProfile();}
-// Server (Supabase): anonymes Konto, Schreiben nur über geprüfte Funktionen
-async function http(path,body,token){const s=SRV(),r=await fetch(s.url.replace(/\/$/,'')+path,{method:'POST',headers:{apikey:s.key,Authorization:'Bearer '+(token||s.key),'Content-Type':'application/json'},body:JSON.stringify(body||{})});const t=await r.text();if(!r.ok)throw{status:r.status,msg:t};return t?JSON.parse(t):null;}
+function setCareer(p){if(!p||typeof p.xp!=='number')return;const old=career.xp;career={xp:p.xp,wins:p.wins,losses:p.losses,matches:p.matches,ranked_xp:p.ranked_xp|0};jset(signedIn()?'career_cache':'career',career);levelFx(old,career.xp);if(tab==='prof')fillProfile();}
+// Server: nur mit E-Mail-Konto; alle Änderungen laufen über die Edge Function
+const signedIn=()=>!!(SRV()&&(jget('srv_session')||{}).refresh);
+async function http(path,body,token){const s=SRV(),h={apikey:s.key,'Content-Type':'application/json'};if(token)h.Authorization='Bearer '+token;const r=await fetch(s.url.replace(/\/$/,'')+path,{method:'POST',headers:h,body:JSON.stringify(body||{})});const t=await r.text();if(!r.ok)throw{status:r.status,msg:t};return t?JSON.parse(t):null;}
 let authP=null;
-function session(){const s=jget('srv_session');if(s&&s.expires>Date.now()+60000)return Promise.resolve(s.access);
-return authP||(authP=(async()=>{let d;if(s&&s.refresh){try{d=await http('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh});}catch(e){if(e.status!==400&&e.status!==401)throw e;}}
-if(!d)d=await http('/auth/v1/signup',{});jset('srv_session',{access:d.access_token,refresh:d.refresh_token,expires:Date.now()+(d.expires_in||3600)*1000});return d.access_token;})().finally(()=>authP=null));}
-async function rpc(fn,args){try{const v=await http('/rest/v1/rpc/'+fn,args,await session());netState='ok';return v;}catch(e){netState='err';throw e;}}
+const keep=d=>jset('srv_session',{access:d.access_token,refresh:d.refresh_token,expires:Date.now()+(d.expires_in||3600)*1000});
+function session(){const s=jget('srv_session');if(!s||!s.refresh)return Promise.reject({status:401});if(s.expires>Date.now()+60000)return Promise.resolve(s.access);
+return authP||(authP=http('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh}).then(d=>{keep(d);return d.access_token;}).catch(e=>{if(e.status===400||e.status===401){jset('srv_session',null);career=loadCareer();}throw e;}).finally(()=>authP=null));}
+async function game(action,data){try{const v=await http('/functions/v1/game',{action,...data},await session());netState='ok';return v;}catch(e){netState='err';throw e;}}
+let authNote='';
+async function account(kind,email,password){if(!email.includes('@')||password.length<8){authNote='E-Mail und mindestens 8 Zeichen Passwort eingeben.';return fillProfile();}
+try{const d=await http(kind==='new'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{email,password});
+if(d&&d.access_token){keep(d);authNote='';career=loadCareer();syncCareer();}else authNote='Fast fertig: Bestätige den Link in deiner E-Mail und melde dich dann an.';}
+catch(e){authNote=kind==='new'?'Konto konnte nicht erstellt werden.':'Anmeldung fehlgeschlagen. E-Mail bestätigt? Passwort richtig?';}fillProfile();}
+function logout(){jset('srv_session',null);jset('career_cache',null);ticket=null;career=loadCareer();fillProfile();}
+function authBox(){const el=$('t-prof');if(!SRV())return;const box=document.createElement('div');box.className='auth';
+if(signedIn()){box.innerHTML=`<small>✅ Angemeldet · Ranglisten-XP: ${career.ranked_xp|0}</small><button id="lo">Abmelden</button>`;el.prepend(box);$('lo').onclick=logout;return;}
+box.innerHTML='<b>Spielerkonto</b><input id="em" type="email" placeholder="E-Mail" autocomplete="email"><input id="pw" type="password" placeholder="Passwort (min. 8 Zeichen)" autocomplete="current-password"><button id="li">Anmelden</button><button id="rg">Konto erstellen</button><small></small>';box.querySelector('small').textContent=authNote;el.prepend(box);
+for(const i of box.querySelectorAll('input'))i.onkeydown=i.onkeyup=e=>e.stopPropagation();$('li').onclick=()=>account('in',$('em').value.trim(),$('pw').value);$('rg').onclick=()=>account('new',$('em').value.trim(),$('pw').value);}
 const quiet=p=>p.catch(()=>{});
-function syncCareer(){if(!SRV())return;quiet((async()=>{await rpc('set_name',{p_name:profile.name});setCareer(await rpc('me'));})());}
-function rankStart(){if(!SRV()){ticket={local:true};return;}if(mode!=='online')ticket=quiet(rpc('start_match',{p_mode:mode}));}
-// won: true / false / null (ohne Sieger)
+function syncCareer(){if(!signedIn())return;quiet((async()=>{await game('name',{name:profile.name});setCareer(await game('me'));})());}
+function rankStart(){if(!signedIn()){ticket={local:true};return;}if(mode!=='online')ticket=quiet(game('start'));}
+// won: true / false / null. Das Ergebnis ist ungeprüft und gibt nie Ranglisten-XP
 function matchDone(won){if(mode==='online')return;const t=ticket;ticket=null;if(!t)return;
-if(t.local){setCareer({xp:career.xp+60+(won?60:0),wins:career.wins+(won===true?1:0),losses:career.losses+(won===false?1:0),matches:career.matches+1});rankStart();return;}
-quiet((async()=>{const id=await t;if(id)setCareer(await rpc('finish_match',{p_ticket:id,p_won:won}));})());}
-function onlineMatch(phase){if(!SRV()){if(phase==='end'){const w=(net.players[net.id]||{}).team===net.win;setCareer({xp:career.xp+150+(w?150:0),wins:career.wins+(w?1:0),losses:career.losses+(w?0:1),matches:career.matches+1});}return;}
-const n=net;if(phase==='play'){if(n.host&&!n.mid&&!n.making){n.making=true;quiet(rpc('create_game').then(id=>{n.making=false;if(net===n){n.mid=id;push();}}));}
-if(n.mid&&n.joined!==n.mid){n.joined=n.mid;n.joinP=quiet(rpc('join_game',{p_game:n.mid,p_team:n.players[n.id].team}));}}
-else if(phase==='end'&&n.mid&&n.reported!==n.mid){n.reported=n.mid;const g=n.mid,w=n.win;quiet((async()=>{await n.joinP;await rpc('report_game',{p_game:g,p_winner:w});await new Promise(r=>setTimeout(r,3000));setCareer(await rpc('me'));})());}}
+if(t.local){if(!signedIn()){setCareer({xp:career.xp+60+(won?60:0),wins:career.wins+(won===true?1:0),losses:career.losses+(won===false?1:0),matches:career.matches+1});rankStart();}return;}
+quiet((async()=>{const d=await t;if(d)setCareer(await game('finish',{ticket:d.ticket,won}));})());}
+// Online-Matches laufen direkt zwischen den Handys (nicht prüfbar): nur Konto-XP
+function onlineMatch(phase){const n=net,w=(n.players[n.id]||{}).team===n.win;
+if(!signedIn()){if(phase==='end')setCareer({xp:career.xp+150+(w?150:0),wins:career.wins+(w?1:0),losses:career.losses+(w?0:1),matches:career.matches+1});return;}
+if(phase==='play'&&!n.ticket)n.ticket=quiet(game('start'));else if(phase==='end'&&n.ticket){const t=n.ticket;n.ticket=null;quiet((async()=>{const d=await t;if(d)setCareer(await game('finish',{ticket:d.ticket,won:w}));})());}}
 function rankCard(){const l=levelOf(career.xp),r=rankOf(l.level),next=RANKS.find(x=>x[0]>l.level);
 return`<div class="rank" style="--rc:${r[3]}"><i>${r[2]}</i><div><b>${r[1]} · Level ${l.level}</b><div class="bar"><b style="width:${l.have/l.need*100}%"></b></div><small>${l.level<100?l.have+' / '+l.need+' XP':'Maximum erreicht'}${next?' · '+next[1]+' ab Level '+next[0]:''}</small></div></div>
 <div class="stats">${[['✅',career.wins,'Siege'],['❌',career.losses,'Niederlagen'],['🎮',career.matches,'Matches']].map(a=>`<div><i>${a[0]}</i><b>${a[1]|0}</b><small>${a[2]}</small></div>`).join('')}</div>
 <div class="ladder">${RANKS.map(x=>`<span class="${l.level>=x[0]?'got':''}">${x[2]}<small>${x[1]}<br>Lv ${x[0]}</small></span>`).join('')}</div>
-<small class="where">${!SRV()?'⚠ Nur auf diesem Gerät gespeichert (Server noch nicht eingerichtet)':netState==='err'?'⚠ Server nicht erreichbar – letzter bekannter Stand':'☁ Online gespeichert'}</small>`;}
+<small class="where">${!signedIn()?'⚠ Gast: nur auf diesem Gerät gespeichert, ohne Schutz':netState==='err'?'⚠ Server nicht erreichbar – letzter bekannter Stand':'☁ Online gespeichert'}</small>`;}
 async function fillBoard(){const el=$('t-board');el.innerHTML='<h2>Rangliste</h2><div class="board"></div><small></small>';const note=el.querySelector('small'),box=el.querySelector('.board');
-if(!SRV()){note.textContent='Die globale Rangliste braucht den Server. Siehe setup.sql und config.js.';return;}note.textContent='Lade …';
-try{const rows=await rpc('leaderboard');box.textContent='';rows.forEach((p,i)=>{const d=document.createElement('div'),r=rankOf(levelOf(p.xp).level);d.className=p.you?'you':'';for(const t of[i+1+'.',r[2],String(p.name),'Lv '+levelOf(p.xp).level,p.online_xp+' XP']){const s=document.createElement('span');s.textContent=t;d.append(s);}box.append(d);});
-note.textContent=rows.length?'Sortiert nach XP aus bestätigten Online-Matches':'Noch keine Einträge';}catch(e){note.textContent='Rangliste nicht erreichbar.';}}
+if(!SRV()){note.textContent='Die Rangliste braucht den Server.';return;}note.textContent='Lade …';
+try{const rows=await http('/rest/v1/rpc/leaderboard',{},signedIn()?await session():null);box.textContent='';rows.forEach((p,i)=>{const d=document.createElement('div');d.className=p.you?'you':'';for(const t of[i+1+'.','🏆',String(p.name),p.ranked_wins+' Siege',p.ranked_xp+' XP']){const e=document.createElement('span');e.textContent=t;d.append(e);}box.append(d);});
+note.textContent='Nur vom Server geprüfte Matches zählen.'+(rows.length?'':' Noch gibt es keinen geprüften Spielmodus, daher ist die Liste leer.');}catch(e){note.textContent='Rangliste nicht erreichbar.';}}
 // Vorschau-Animation und Figur im Spiel
 function skinFx(now){const t=now/1000,k=Math.min(1,(now-pickT)/700),pop=1+Math.sin(k*9)*(1-k)*.18;hero.scale.setScalar(pop*(.4+.6*Math.min(1,k*3)));poseSkin(hero,false,0,t);
 sparks_.forEach((o,i)=>{o.visible=k<1&&(tab==='skins'||tab==='shop');if(o.visible){const a=i*.9+k*5,r=.4+k*1.1;o.position.set(hero.position.x+Math.cos(a)*r,(i%7)*.3+k*.7,hero.position.z+Math.sin(a)*r);o.rotation.set(t*8,t*6,0);o.scale.setScalar(1.6*(1-k));}});return (1-k)*(1-k)*6.283;}
