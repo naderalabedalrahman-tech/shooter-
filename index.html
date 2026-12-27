@@ -230,6 +230,11 @@ button:active{transform:scale(.92);background:var(--acc);color:#06121f}
 .board{display:flex;flex-direction:column;gap:4px}.board div{display:grid;grid-template-columns:28px 24px 1fr auto auto;gap:6px;align-items:center;background:#16264ae6;border-radius:10px;padding:6px 8px;font-size:12px;text-transform:none}.board .you{border:1px solid var(--acc)}.board span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 @media (orientation:portrait){.ladder{grid-template-columns:repeat(4,1fr)}}
 .auth{display:flex;flex-wrap:wrap;gap:6px;align-items:center;text-transform:none;background:#0f1a3be6;border-radius:14px;padding:8px}.auth b,.auth small{width:100%}.auth input{width:100%;box-sizing:border-box;font:16px system-ui;padding:8px 10px;border-radius:10px;border:1px solid #35e0ff66;background:#0008;color:#fff;user-select:text;-webkit-user-select:text}#start .auth button{flex:1;min-height:38px;text-align:center}
+#authm{position:fixed;inset:0;z-index:9;display:flex;overflow-y:auto;background:#030714e6;padding:max(10px,env(safe-area-inset-top,0px)) 12px 24px;text-transform:none}#authm[hidden]{display:none}
+.abox{margin:auto;width:min(360px,100%);box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:20px;background:linear-gradient(160deg,#16264a,#0a1024);border:1px solid #35e0ff66;box-shadow:0 0 30px #35e0ff33;animation:in .35s}
+.alogo{text-align:center;font-weight:900;font-style:italic;font-size:20px}.alogo b{color:var(--acc)}.abox h3{margin:0;text-align:center}.atabs{display:flex;gap:6px}#start .atabs button{flex:1;text-align:center;min-height:36px}
+.abox input{font:16px system-ui;padding:10px 12px;border-radius:12px;border:1px solid #35e0ff66;background:#0009;color:#fff;user-select:text;-webkit-user-select:text}
+#start #ago{min-height:42px;text-align:center;background:linear-gradient(90deg,#1591c4,#5a2aa8);font-size:14px}#start .alink{background:none;border:0;box-shadow:none;text-align:center;text-decoration:underline;min-height:32px}#start #ax{position:absolute;right:8px;top:8px;min-width:32px;min-height:32px;padding:0;text-align:center}.abox p{margin:0;font-size:12px;text-align:center;min-height:14px;color:#ffd95a}
 </style>
 </head>
 <body>
@@ -244,7 +249,7 @@ button:active{transform:scale(.92);background:var(--acc);color:#06121f}
 <div id="err" style="position:fixed;left:8px;right:8px;bottom:4px;z-index:9;pointer-events:none;font-size:12px"></div>
 <div id="shop" hidden><h2></h2><div id="items"></div><button id="close">Los geht’s</button></div>
 <div id="start">
-<div id="head"><div id="logo">ARENA<b>TRAINING</b> <small>V23</small></div><div id="chips"><button id="me"></button><div id="wallet"></div></div></div><div id="reward"></div>
+<div id="head"><div id="logo">ARENA<b>TRAINING</b> <small>V24</small></div><div id="chips"><button id="me"></button><div id="wallet"></div></div></div><div id="reward"></div>
 <div id="nav"><div id="main"><button data-g="play" data-t="play" class="on">Spielen</button><button data-g="skins" data-t="skins">Skins</button><button data-g="shop" data-go="shop">Shop</button><button data-g="more" data-go="daily">Mehr</button></div>
 <div id="sub"><button data-t="shop">Skins kaufen</button><button data-t="tokens">Tokens</button><button data-t="daily">Missionen</button><button data-t="guns">Blaster</button><button data-t="prof">Profil</button><button data-t="board">Rangliste</button><button data-t="opt">Optionen</button><button data-t="online" hidden>Online</button></div><button id="go" hidden>Weiter</button></div>
 <div id="scroll">
@@ -258,7 +263,7 @@ button:active{transform:scale(.92);background:var(--acc);color:#06121f}
 <div class="tab" id="t-prof" hidden></div>
 <div class="tab" id="t-daily" hidden></div><div class="tab" id="t-online" hidden></div><div class="tab" id="t-board" hidden></div><div class="tab" id="t-opt" hidden><h2>Optionen</h2></div>
 </div>
-<div id="pay" hidden></div>
+<div id="pay" hidden></div><div id="authm" hidden></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" async></script>
 <script src="config.js"></script>
@@ -286,8 +291,13 @@ const solids=[],meshes=[];
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(130,130),sand);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);meshes.push(floor);
 function box(x,y,z,w,h,d,m,solid=true){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y+h/2,z);if(!m.userData.fit){const u=b.geometry.attributes.uv;for(let i=0;i<u.count;i++){const f=i/4|0,su=f<2?d:w,sv=f<2?h:f<4?d:h;u.setXY(i,u.getX(i)*su/4,u.getY(i)*sv/4);}}statics.push(b);if(solid){meshes.push(b);b.updateMatrixWorld();}
 if(solid)solids.push({x0:x-w/2,x1:x+w/2,y0:y,y1:y+h,z0:z-d/2,z1:z+d/2});}
+const SRV=()=>{const s=window.ARENA_SERVER||{};return s.url&&s.key?s:null;};
+const jget=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const signedIn=()=>!!(SRV()&&(jget('srv_session')||{}).refresh);
+const uid=()=>{try{return JSON.parse(atob(jget('srv_session').access.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub;}catch(e){return'konto';}};
+function K(k){return signedIn()?'acc:'+uid()+':'+k:k;}
 const cfg={sens:1,sound:1,diff:1,fast:0,big:0,vm:.6,vs:.8,map:'city',skin:'rekrut',tp:0},stat={kills:0,wins:0};try{if(!localStorage.getItem('cfg')&&((navigator.deviceMemory||8)<=3||(navigator.hardwareConcurrency||8)<=4))cfg.fast=1;Object.assign(cfg,JSON.parse(localStorage.getItem('cfg')));Object.assign(stat,JSON.parse(localStorage.getItem('stat')));}catch(e){}
-const save=()=>{try{localStorage.setItem('cfg',JSON.stringify(cfg));localStorage.setItem('stat',JSON.stringify(stat));}catch(e){}};
+const save=()=>{try{localStorage.setItem('cfg',JSON.stringify(cfg));localStorage.setItem(K('stat'),JSON.stringify(stat));cloudPush();}catch(e){}};
 const P={x:-56,y:0,z:0,vy:0,ground:true,team:0,hp:100};
 const bots=[],NAME=['Blau','Rot'];
 function mesh(g,x,y,z,w,h,d,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);g.add(m);return m;}
@@ -837,9 +847,9 @@ galaxy:{n:'Galaxie',p:950,a:0x231650,b:0x7a4ce0,d:0x0d0824,g:0xb9a2ff,pat:'galax
 phoenix:{n:'Phönix',p:1200,a:0xd8401c,b:0xffb32a,d:0x45100a,g:0xfff07a,pat:'flames',hat:'phoenix',m:.45},
 gold:{n:'Gold-Champion',p:1500,a:0xe8b52c,b:0xfff1b0,d:0x5a3a0a,g:0xffffff,pat:'stars',hat:'laurel',m:.8}};
 // Shop-Speicher: Kauf wird erst gültig, wenn er gespeichert wurde
-function loadShop(){let v={};try{v=JSON.parse(localStorage.getItem('shop'))||{};}catch(e){}
+function loadShop(){let v={};try{v=JSON.parse(localStorage.getItem(K('shop')))||{};}catch(e){}
 const owned=['rekrut',...(Array.isArray(v.owned)?v.owned:[]).filter(k=>SKINS[k]&&k!=='rekrut')];return{tokens:Number.isFinite(v.tokens)&&v.tokens>0?Math.floor(v.tokens):0,owned,sel:owned.includes(v.sel)?v.sel:'rekrut',log:Array.isArray(v.log)?v.log.slice(0,5):[]};}
-function writeShop(n){try{localStorage.setItem('shop',JSON.stringify(n));}catch(e){return false;}bank=n;wallet();return true;}
+function writeShop(n){try{localStorage.setItem(K('shop'),JSON.stringify(n));}catch(e){return false;}bank=n;cloudPush();wallet();return true;}
 let bank=loadShop();cfg.skin=bank.sel;
 function wallet(){$('wallet').textContent='🪙 '+bank.tokens+' Tokens';}
 function buy(id){const k=SKINS[id];if(!k)return'fehler';if(bank.owned.includes(id))return'schon';if(bank.tokens<k.p)return'arm';
@@ -911,8 +921,8 @@ for(const id in SKINS){const own=bank.owned.includes(id);el.querySelector('.skin
 function fillShop(pick=look,msg){const el=$('t-shop'),k=SKINS[pick],own=bank.owned.includes(pick);el.innerHTML=`<h2>Skin-Shop · 🪙 ${bank.tokens}</h2><div class="skins"></div><button id="buy"></button><small>${msg||'Tokens bekommst du im Token-Shop (Demo, ohne echtes Geld)'}</small>`;
 for(const id in SKINS)el.querySelector('.skins').append(card(id,bank.owned.includes(id)?'✓ Gekauft':'🔒 🪙'+SKINS[id].p,id===pick,()=>{setSkin(id);sparkle();fillShop(id);}));
 const b=$('buy');b.textContent=own?(bank.sel===pick?`${k.n}: ✓ Aktiv`:`${k.n} auswählen`):bank.tokens<k.p?`Dir fehlen 🪙${k.p-bank.tokens} · zum Token-Shop ›`:`${k.n} kaufen für 🪙${k.p}`;
-b.onclick=()=>{if(bank.owned.includes(pick)){if(equip(pick)){sparkle();fillShop(pick,'Ausgewählt ✓');}else fillShop(pick,'Speichern fehlgeschlagen.');return;}if(bank.tokens<SKINS[pick].p){openTab('tokens');return;}const r=buy(pick);if(r==='ok'){equip(pick);sparkle();beep(1800,.4,'sine',.15);}
-fillShop(pick,r==='ok'?'Gekauft und angelegt ✓':r==='arm'?'Nicht genug Tokens. Nichts abgezogen.':'Kauf fehlgeschlagen. Nichts abgezogen.');};}
+b.onclick=()=>{if(bank.owned.includes(pick)){if(equip(pick)){sparkle();fillShop(pick,'Ausgewählt ✓');}else fillShop(pick,'Speichern fehlgeschlagen.');return;}if(bank.tokens<SKINS[pick].p){openTab('tokens');return;}Promise.resolve(signedIn()?serverShop('buy',{skin:pick}):buy(pick)).then(r=>{if(r==='ok'){equip(pick);sparkle();beep(1800,.4,'sine',.15);}
+fillShop(pick,r==='ok'?'Gekauft und angelegt ✓':r==='arm'?'Nicht genug Tokens. Nichts abgezogen.':'Kauf fehlgeschlagen. Nichts abgezogen.');});};}
 // ===== Token-Shop (nur Demo, keine Zahlung) =====
 const PACKS=[{n:'Starter',t:200,e:'0,99 €',c:'#35e0ff'},{n:'Beutel',t:600,e:'2,49 €',c:'#7dffb0'},{n:'Kiste',t:1500,e:'4,99 €',c:'#c99bff'},{n:'Tresor',t:4000,e:'9,99 €',c:'#ffd34d'}];
 let pending=null;
@@ -924,14 +934,14 @@ function fillTokens(msg){const el=$('t-tokens');el.innerHTML=`<div class="thead"
 PACKS.forEach((p,i)=>{const b=document.createElement('button');b.style.setProperty('--c',p.c);b.innerHTML=`<span>${p.n}</span>${coins(i+1,p.c)}<strong>${p.t}</strong><em>${p.e}<i>Beispiel</i></em>`;b.onclick=()=>askDemo(i);el.querySelector('.packs').append(b);});
 $('toskins').onclick=()=>openTab('shop');}
 function askDemo(i){const p=PACKS[i];closeDemo();$('pay').hidden=false;$('pay').innerHTML=`<div class="box"><span class="demo">SIMULATION</span><h3>${p.n}: 🪙 ${p.t}</h3><p>Beispielpreis ${p.e}. <b>Du bezahlst nichts.</b> Es werden keine Zahlungsdaten abgefragt.</p><button id="payok">Demo-Kauf simulieren</button><button id="payno">Abbrechen</button></div>`;
-$('payno').onclick=closeDemo;$('payok').onclick=()=>{if(pending)return;$('payok').disabled=true;$('payok').textContent='Simulation läuft …';pending=setTimeout(()=>{const ok=demoBuy(i);closeDemo();if(ok){beep(1500,.35,'sine',.15);}fillTokens(ok?`✓ Demo-Kauf: ${p.t} Tokens gutgeschrieben`:'Speichern fehlgeschlagen. Nichts gutgeschrieben.');},900);};}
+$('payno').onclick=closeDemo;$('payok').onclick=()=>{if(pending)return;$('payok').disabled=true;$('payok').textContent='Simulation läuft …';pending=setTimeout(()=>{Promise.resolve(signedIn()?serverShop('demo',{pack:i}).then(r=>r==='ok'):demoBuy(i)).then(ok=>{closeDemo();if(ok){beep(1500,.35,'sine',.15);}fillTokens(ok?`✓ Demo-Kauf: ${p.t} Tokens gutgeschrieben`:'Speichern fehlgeschlagen. Nichts gutgeschrieben.');});},900);};}
 // ===== Tägliche Belohnungen & Missionen =====
 const DAYS=[100,150,200,250,300,400,700],MISSIONS=[{id:'c',i:'💎',n:'Sammle 20 Kristalle',goal:20,xp:200},{id:'r',i:'🏁',n:'Schließe 2 Spielrunden ab',goal:2,xp:250},{id:'k',i:'🤖',n:'Besiege 10 Roboter',goal:10,xp:200},{id:'p',i:'⭐',n:'1500 Punkte in einem Match',goal:1500,xp:300}];
 const nowD=()=>new Date(globalThis.__t||Date.now()),key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const freshM=()=>({date:key(nowD()),c:0,r:0,k:0,p:0,got:[]});
-function loadDaily(){let v={};try{v=JSON.parse(localStorage.getItem('daily'))||{};}catch(e){}const n=x=>Number.isFinite(x)&&x>0?Math.floor(x):0,m=v.m&&typeof v.m.date==='string'?v.m:freshM();
+function loadDaily(){let v={};try{v=JSON.parse(localStorage.getItem(K('daily')))||{};}catch(e){}const n=x=>Number.isFinite(x)&&x>0?Math.floor(x):0,m=v.m&&typeof v.m.date==='string'?v.m:freshM();
 return{last:typeof v.last==='string'?v.last:'',day:n(v.day),xp:n(v.xp),m:{date:m.date,c:n(m.c),r:n(m.r),k:n(m.k),p:n(m.p),got:Array.isArray(m.got)?m.got:[]}};}
-function writeDaily(v){try{localStorage.setItem('daily',JSON.stringify(v));}catch(e){return false;}daily=v;return true;}
+function writeDaily(v){try{localStorage.setItem(K('daily'),JSON.stringify(v));}catch(e){return false;}daily=v;cloudPush();return true;}
 let daily=loadDaily(),pts=0,gems=0;
 // Neuer Tag: fertige, noch nicht abgeholte Missionen gutschreiben, dann neu beginnen
 function roll(){if(daily.m.date>=key(nowD()))return;const bonus=MISSIONS.filter(q=>daily.m[q.id]>=q.goal&&!daily.m.got.includes(q.id)).reduce((a,q)=>a+q.xp,0),v={...daily,xp:daily.xp+bonus,m:freshM()};if(!writeDaily(v))daily=v;}
@@ -957,9 +967,9 @@ function gemTick(now,menu){for(let i=0;i<crystals.length;i++){const m=crystals[i
 if(run&&buying<=0&&!over&&P.hp>0&&P.y<1.5&&Math.hypot(P.x-m.position.x,P.z-m.position.z)<1.4){gems++;progress('c',1);addPts(25);beep(1700,.12,'sine',.1);placeGem(m);}}
 $('pts').textContent='💎 '+gems+' · '+pts+' P';}
 // ===== Profil =====
-function loadProfile(){let v={};try{v=JSON.parse(localStorage.getItem('profile'))||{};}catch(e){}return{name:typeof v.name==='string'&&v.name.trim()?v.name.slice(0,14):'Spieler',pic:SKINS[v.pic]?v.pic:''};}
+function loadProfile(){let v={};try{v=JSON.parse(localStorage.getItem(K('profile')))||{};}catch(e){}return{name:typeof v.name==='string'&&v.name.trim()?v.name.slice(0,14):'Spieler',pic:SKINS[v.pic]?v.pic:''};}
 let profile=loadProfile();
-function saveProfile(p){profile=p;try{localStorage.setItem('profile',JSON.stringify(p));}catch(e){}showProfile();}
+function saveProfile(p){profile=p;try{localStorage.setItem(K('profile'),JSON.stringify(p));}catch(e){}cloudPush();showProfile();}
 const avatar=()=>skinFace(profile.pic&&bank.owned.includes(profile.pic)?profile.pic:cfg.skin);
 function showProfile(){NAMES[0]=profile.name==='Spieler'?'Du':profile.name.replace(/[<>&]/g,'');shown='';const c=$('me');c.innerHTML=avatar()+'<span></span>';c.querySelector('span').textContent=profile.name;}
 function fillProfile(){roll();const el=$('t-prof'),lvl=1+(daily.xp/500|0);
@@ -1056,31 +1066,69 @@ addEventListener('pagehide',()=>netLeave());
 // ===== Level, XP und Ränge =====
 const RANKS=[[1,'Rekrut','🔰','#9fb4d8'],[5,'Bronze','🥉','#d08a54'],[15,'Silber','🥈','#cfd8e6'],[30,'Gold','🥇','#ffd34d'],[45,'Platin','💠','#7ff0e0'],[60,'Diamant','💎','#6fc8ff'],[80,'Meister','👑','#c77dff'],[100,'Legende','🏆','#ff5a8a']];
 const need=l=>100+(l-1)*20,levelOf=xp=>{let l=1,r=Math.max(0,xp|0);while(l<100&&r>=need(l)){r-=need(l);l++;}return{level:l,have:l<100?r:need(99),need:l<100?need(l):need(99)};},rankOf=l=>RANKS.filter(r=>l>=r[0]).pop();
-const SRV=()=>{const s=window.ARENA_SERVER||{};return s.url&&s.key?s:null;};
-const jget=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 let career=null,ticket=null,netState='';
 function loadCareer(){if(signedIn())return jget('career_cache')||{xp:0,wins:0,losses:0,matches:0};
 const c=jget('career')||{xp:daily.xp,wins:0,losses:0,matches:0};return{xp:c.xp|0,wins:c.wins|0,losses:c.losses|0,matches:c.matches|0};}
 function levelFx(oldXp,newXp){const a=levelOf(oldXp).level,b=levelOf(newXp).level;if(b<=a)return;const r=rankOf(b),up=r!==rankOf(a);burstFx(up?r[2]+' Neuer Rang: '+r[1]:'⬆ Level '+b);if(up)setTimeout(()=>burstFx('⬆ Level '+b),1700);}
-function setCareer(p){if(!p||typeof p.xp!=='number')return;const old=career.xp;career={xp:p.xp,wins:p.wins,losses:p.losses,matches:p.matches,ranked_xp:p.ranked_xp|0};jset(signedIn()?'career_cache':'career',career);levelFx(old,career.xp);if(tab==='prof')fillProfile();}
+function setCareer(p){if(!p||typeof p.xp!=='number')return;const old=career.xp;career={xp:p.xp,wins:p.wins,losses:p.losses,matches:p.matches,ranked_xp:p.ranked_xp|0};jset(signedIn()?'career_cache':'career',career);applyMe(p);levelFx(old,career.xp);if(tab==='prof')fillProfile();}
 // Server: nur mit E-Mail-Konto; alle Änderungen laufen über die Edge Function
-const signedIn=()=>!!(SRV()&&(jget('srv_session')||{}).refresh);
 async function http(path,body,token){const s=SRV(),h={apikey:s.key,'Content-Type':'application/json'};if(token)h.Authorization='Bearer '+token;const r=await fetch(s.url.replace(/\/$/,'')+path,{method:'POST',headers:h,body:JSON.stringify(body||{})});const t=await r.text();if(!r.ok)throw{status:r.status,msg:t};return t?JSON.parse(t):null;}
 let authP=null;
 const keep=d=>jset('srv_session',{access:d.access_token,refresh:d.refresh_token,expires:Date.now()+(d.expires_in||3600)*1000});
 function session(){const s=jget('srv_session');if(!s||!s.refresh)return Promise.reject({status:401});if(s.expires>Date.now()+60000)return Promise.resolve(s.access);
 return authP||(authP=http('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh}).then(d=>{keep(d);return d.access_token;}).catch(e=>{if(e.status===400||e.status===401){jset('srv_session',null);career=loadCareer();}throw e;}).finally(()=>authP=null));}
 async function game(action,data){try{const v=await http('/functions/v1/game',{action,...data},await session());netState='ok';return v;}catch(e){netState='err';throw e;}}
-let authNote='';
-async function account(kind,email,password){if(!email.includes('@')||password.length<8){authNote='E-Mail und mindestens 8 Zeichen Passwort eingeben.';return fillProfile();}
-try{const d=await http(kind==='new'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{email,password});
-if(d&&d.access_token){keep(d);authNote='';career=loadCareer();syncCareer();}else authNote='Fast fertig: Bestätige den Link in deiner E-Mail und melde dich dann an.';}
-catch(e){authNote=kind==='new'?'Konto konnte nicht erstellt werden.':'Anmeldung fehlgeschlagen. E-Mail bestätigt? Passwort richtig?';}fillProfile();}
-function logout(){jset('srv_session',null);jset('career_cache',null);ticket=null;career=loadCareer();fillProfile();}
+let authNote='',authView='in';
+const HOME=()=>location.origin+location.pathname;
+// Jedes Konto hat eigene Schlüssel; der Gast-Spielstand bleibt unberührt
+function reloadState(){const st=jget(K('stat'))||{};stat.kills=st.kills|0;stat.wins=st.wins|0;stat.best=st.best|0;daily=loadDaily();bank=loadShop();profile=loadProfile();cfg.skin=bank.sel;career=loadCareer();setSkin(cfg.skin);wallet();showProfile();refresh();}
+function refresh(){if(tab==='prof')fillProfile();if(tab==='shop')fillShop(cfg.skin);if(tab==='skins')fillSkins();if(tab==='tokens')fillTokens();}
+function applyMe(d){if(!d||!Array.isArray(d.skins)||!signedIn())return;const owned=d.skins.filter(k=>SKINS[k]);
+bank={...bank,tokens:d.tokens|0,owned,sel:owned.includes(bank.sel)?bank.sel:'rekrut'};jset(K('shop'),bank);
+profile={...profile,name:clean(d.name)};jset(K('profile'),profile);cfg.skin=bank.sel;if(look!==cfg.skin)setSkin(cfg.skin);wallet();showProfile();}
+// Privater Spielstand (RLS: nur die eigene Zeile)
+async function dbRest(method,path,body,token){const s=SRV(),r=await fetch(s.url.replace(/\/$/,'')+path,{method,headers:{apikey:s.key,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:body?JSON.stringify(body):undefined});const t=await r.text();if(!r.ok)throw{status:r.status};return t?JSON.parse(t):null;}
+let synced=false,pushT=null;
+function cloudPush(){if(!signedIn()||!synced)return;clearTimeout(pushT);pushT=setTimeout(()=>quiet((async()=>{await dbRest('POST','/rest/v1/saves?on_conflict=user_id',{user_id:uid(),data:{stat,daily,sel:bank.sel,pic:profile.pic}},await session());})()),1200);}
+async function cloudLoad(){synced=false;if(!signedIn())return;try{const t=await session(),me=await game('me');setCareer(me);const rows=await dbRest('GET','/rest/v1/saves?select=data',null,t),d=rows&&rows[0]&&rows[0].data;
+if(d){for(const k of['kills','wins','best'])stat[k]=Math.max(stat[k]|0,(d.stat||{})[k]|0);if(d.daily&&d.daily.m&&(d.daily.xp|0)>=daily.xp)daily=d.daily;if(bank.owned.includes(d.sel))bank.sel=d.sel;profile.pic=SKINS[d.pic]?d.pic:'';
+jset(K('stat'),stat);jset(K('daily'),daily);jset(K('shop'),bank);jset(K('profile'),profile);cfg.skin=bank.sel;setSkin(cfg.skin);showProfile();}
+synced=true;cloudPush();refresh();}catch(e){authNote='Spielstand konnte nicht geladen werden.';refresh();}}
+// Anmelden, Registrieren, Passwort
+function enter(d){keep(d);reloadState();return cloudLoad();}
+async function authDo(view,email,pw){const msg=t=>{authNote=t;drawAuth();};
+if(view!=='new'&&view!=='set'&&!email.includes('@'))return msg('Bitte gib deine E-Mail ein.');
+if((view==='up'||view==='set'||view==='in')&&pw.length<8)return msg('Das Passwort braucht mindestens 8 Zeichen.');
+const to='?redirect_to='+encodeURIComponent(HOME());msg('Bitte warten …');
+try{if(view==='in'){const d=await http('/auth/v1/token?grant_type=password',{email,password:pw});await enter(d);closeAuth();}
+else if(view==='up'){const d=await http('/auth/v1/signup'+to,{email,password:pw});if(d&&d.access_token){await enter(d);closeAuth();}else msg('📧 Fast fertig: Öffne die E-Mail und tippe auf den Bestätigungslink.');}
+else if(view==='forgot'){await http('/auth/v1/recover'+to,{email});msg('📧 Falls es das Konto gibt, ist eine E-Mail zum Zurücksetzen unterwegs.');}
+else if(view==='resend'){await http('/auth/v1/resend'+to,{type:'signup',email});msg('📧 Bestätigung erneut gesendet.');}
+else{await dbRest('PUT','/auth/v1/user',{password:pw},await session());authView='in';msg('✓ Neues Passwort gespeichert.');setTimeout(closeAuth,1500);}}
+catch(e){msg(e.status===429?'Zu viele Versuche. Bitte warte etwas.':view==='in'?'Anmeldung fehlgeschlagen. Passwort richtig und E-Mail bestätigt?':'Das hat nicht geklappt. Bitte versuche es erneut.');}}
+function closeAuth(){$('authm').hidden=true;authNote='';}
+function openAuth(view){authView=view;authNote='';$('authm').hidden=false;drawAuth();}
+function drawAuth(){const el=$('authm');if(el.hidden)return;const v=authView,old=[$('em')&&$('em').value,$('pw')&&$('pw').value];
+const title={in:'Anmelden',up:'Konto erstellen',forgot:'Passwort vergessen',set:'Neues Passwort'}[v];
+el.innerHTML=`<div class="abox"><button id="ax">✕</button><div class="alogo">ARENA<b>TRAINING</b></div>${v==='in'||v==='up'?`<div class="atabs"><button data-v="in" class="${v==='in'?'on':''}">Anmelden</button><button data-v="up" class="${v==='up'?'on':''}">Registrieren</button></div>`:`<h3>${title}</h3>`}
+${v!=='set'?'<input id="em" type="email" placeholder="E-Mail" autocomplete="email" autocapitalize="off">':''}${v!=='forgot'?`<input id="pw" type="password" placeholder="${v==='set'?'Neues Passwort':'Passwort'} (min. 8 Zeichen)" autocomplete="${v==='in'?'current-password':'new-password'}">`:''}
+<button id="ago">${v==='forgot'?'Link senden':title}</button><p></p>${v==='in'?'<button class="alink" data-v="forgot">Passwort vergessen?</button>':v==='up'?'<button class="alink" id="again">Bestätigungs-E-Mail erneut senden</button>':v==='forgot'?'<button class="alink" data-v="in">‹ Zurück</button>':''}</div>`;
+el.querySelector('p').textContent=authNote;const val=id=>$(id)?$(id).value:'';
+if($('em'))$('em').value=old[0]||'';if($('pw'))$('pw').value=old[1]||'';
+for(const i of el.querySelectorAll('input'))i.onkeydown=i.onkeyup=e=>{e.stopPropagation();if(e.type==='keydown'&&e.key==='Enter')$('ago').click();};
+for(const b of el.querySelectorAll('[data-v]'))b.onclick=()=>{authView=b.dataset.v;authNote='';drawAuth();};
+$('ago').onclick=()=>authDo(v,val('em').trim(),val('pw'));if($('again'))$('again').onclick=()=>authDo('resend',val('em').trim(),val('pw'));$('ax').onclick=closeAuth;}
+function logout(){const s=jget('srv_session');if(s&&s.access)quiet(http('/auth/v1/logout',{},s.access));clearTimeout(pushT);synced=false;jset('srv_session',null);jset('career_cache',null);ticket=null;reloadState();}
+// Rückkehr aus der Bestätigungs- oder Passwort-E-Mail
+function bootAccount(){if(!SRV())return;const h=new URLSearchParams(location.hash.slice(1));
+if(h.get('access_token')&&h.get('refresh_token')){history.replaceState(null,'',location.pathname+location.search);keep({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600});reloadState();cloudLoad();if(h.get('type')==='recovery')openAuth('set');return;}
+if(h.get('error_description')){history.replaceState(null,'',location.pathname+location.search);openAuth('in');authNote='Der Link ist ungültig oder abgelaufen.';drawAuth();return;}
+if(signedIn()){reloadState();cloudLoad();}}
 function authBox(){const el=$('t-prof');if(!SRV())return;const box=document.createElement('div');box.className='auth';
-if(signedIn()){box.innerHTML=`<small>✅ Angemeldet · Ranglisten-XP: ${career.ranked_xp|0}</small><button id="lo">Abmelden</button>`;el.prepend(box);$('lo').onclick=logout;return;}
-box.innerHTML='<b>Spielerkonto</b><input id="em" type="email" placeholder="E-Mail" autocomplete="email"><input id="pw" type="password" placeholder="Passwort (min. 8 Zeichen)" autocomplete="current-password"><button id="li">Anmelden</button><button id="rg">Konto erstellen</button><small></small>';box.querySelector('small').textContent=authNote;el.prepend(box);
-for(const i of box.querySelectorAll('input'))i.onkeydown=i.onkeyup=e=>e.stopPropagation();$('li').onclick=()=>account('in',$('em').value.trim(),$('pw').value);$('rg').onclick=()=>account('new',$('em').value.trim(),$('pw').value);}
+if(signedIn()){box.innerHTML=`<small></small><button id="pid">Spieler-ID kopieren</button><button id="lo">Abmelden</button>`;box.querySelector('small').textContent='✅ Angemeldet · ID '+uid().slice(0,8).toUpperCase()+' · Ranglisten-XP '+(career.ranked_xp|0)+(authNote&&$('authm').hidden?' · '+authNote:'');el.prepend(box);
+$('lo').onclick=logout;$('pid').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(uid());$('pid').textContent='Kopiert ✓';};return;}
+box.innerHTML='<b>Spielerkonto</b><small>Spielstand online sichern und auf allen Geräten nutzen.</small><button id="li">Anmelden / Registrieren</button>';el.prepend(box);$('li').onclick=()=>openAuth('in');}
+async function serverShop(action,data){try{const d=await game(action,data);setCareer(d);cloudPush();return d.result;}catch(e){return'speicher';}}
 const quiet=p=>p.catch(()=>{});
 function syncCareer(){if(!signedIn())return;quiet((async()=>{await game('name',{name:profile.name});setCareer(await game('me'));})());}
 function rankStart(){if(!signedIn()){ticket={local:true};return;}if(mode!=='online')ticket=quiet(game('start'));}
@@ -1106,7 +1154,7 @@ function skinFx(now){const t=now/1000,k=Math.min(1,(now-pickT)/700),pop=1+Math.s
 sparks_.forEach((o,i)=>{o.visible=k<1&&(tab==='skins'||tab==='shop');if(o.visible){const a=i*.9+k*5,r=.4+k*1.1;o.position.set(hero.position.x+Math.cos(a)*r,(i%7)*.3+k*.7,hero.position.z+Math.sin(a)*r);o.rotation.set(t*8,t*6,0);o.scale.setScalar(1.6*(1-k));}});return (1-k)*(1-k)*6.283;}
 function placePlayer(now){const dead=P.hp<=0;camBack=0;if(cfg.tp&&!dead&&!zoom){const f=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion);ray.set(cam.position,f.clone().multiplyScalar(-1));ray.far=3.4;const h=ray.intersectObjects(meshes)[0];ray.far=Infinity;camBack=h?Math.max(.4,h.distance-.25):3.2;cam.position.addScaledVector(f,-camBack);cam.position.y+=.35;}
 pm.visible=dead||camBack>1;pm.position.set(P.x,P.y+(dead?.2:0),P.z);pm.rotation.set(dead?-1.5:0,yaw+Math.PI,0,'YXZ');pm.scale.y=crouch&&!dead?.7:1;poseSkin(pm,!dead&&Math.hypot(P.vx||0,P.vz||0)>.8,bob*1.2,now/1000,!dead&&!P.ground,Math.hypot(P.vx||0,P.vz||0)>6.5);if(!dead&&P.ground&&Math.hypot(P.vx||0,P.vz||0)>.8)pm.position.y+=Math.abs(Math.sin(bob*1.2))*.05;}
-hero.position.set(1.1,0,21.3);setSkin(cfg.skin);wallet();career=loadCareer();syncCareer();$('onl').onclick=()=>openTab('online');navSync();showProfile();$('me').onclick=()=>{openTab('prof');};$('wallet').onclick=()=>openTab('tokens');
+hero.position.set(1.1,0,21.3);setSkin(cfg.skin);wallet();career=loadCareer();bootAccount();$('onl').onclick=()=>openTab('online');navSync();showProfile();$('me').onclick=()=>{openTab('prof');};$('wallet').onclick=()=>openTab('tokens');
 $('view').onpointerdown=()=>{cfg.tp=cfg.tp?0:1;save();};addEventListener('keydown',e=>{if(e.code==='KeyV')$('view').onpointerdown();});
 // Spiegelungen für Metall
 try{const gen=new THREE.PMREMGenerator(R),es=new THREE.Scene();es.background=new THREE.Color(0x33415f);[[0,8,0,14,0xdde8ff],[10,2,-6,4,0xffb070],[-10,3,5,5,0x3b7bd0]].forEach(([x,y,z,r,c])=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r/2,12,8),new THREE.MeshBasicMaterial({color:c}));o.position.set(x,y,z);es.add(o);});var envTex=gen.fromScene(es,.04).texture;}catch(e){}
