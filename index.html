@@ -236,6 +236,8 @@ button:active{transform:scale(.92);background:var(--acc);color:#06121f}
 .abox input{font:16px system-ui;padding:10px 12px;border-radius:12px;border:1px solid #35e0ff66;background:#0009;color:#fff;user-select:text;-webkit-user-select:text}
 #start #ago{min-height:42px;text-align:center;background:linear-gradient(90deg,#1591c4,#5a2aa8);font-size:14px}#start .alink{background:none;border:0;box-shadow:none;text-align:center;text-decoration:underline;min-height:32px}#start #ax{position:absolute;right:8px;top:8px;min-width:32px;min-height:32px;padding:0;text-align:center}.abox p{margin:0;font-size:12px;text-align:center;min-height:14px;color:#ffd95a}
 .tab .m,.quest,.stats div,.pcard,.rank,.abox{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#roster small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media (orientation:landscape) and (max-height:500px){#map{width:66px;height:66px;top:calc(92px + env(safe-area-inset-top,0px))}}
 </style>
 </head>
 <body>
@@ -250,7 +252,7 @@ button:active{transform:scale(.92);background:var(--acc);color:#06121f}
 <div id="err" style="position:fixed;left:8px;right:8px;bottom:4px;z-index:9;pointer-events:none;font-size:12px"></div>
 <div id="shop" hidden><h2></h2><div id="items"></div><button id="close">Los geht’s</button></div>
 <div id="start">
-<div id="head"><div id="logo">ARENA<b>TRAINING</b> <small>V25</small></div><div id="chips"><button id="me"></button><div id="wallet"></div></div></div><div id="reward"></div>
+<div id="head"><div id="logo">ARENA<b>TRAINING</b> <small>V26</small></div><div id="chips"><button id="me"></button><div id="wallet"></div></div></div><div id="reward"></div>
 <div id="nav"><div id="main"><button data-g="play" data-t="play" class="on">Spielen</button><button data-g="skins" data-t="skins">Skins</button><button data-g="shop" data-go="shop">Shop</button><button data-g="more" data-go="daily">Mehr</button></div>
 <div id="sub"><button data-t="shop">Skins kaufen</button><button data-t="tokens">Tokens</button><button data-t="daily">Missionen</button><button data-t="guns">Blaster</button><button data-t="prof">Profil</button><button data-t="board">Rangliste</button><button data-t="opt">Optionen</button><button data-t="online" hidden>Online</button></div><button id="go" hidden>Weiter</button></div>
 <div id="scroll">
@@ -740,7 +742,7 @@ if(b&&b.team){const head=hit.object.userData.head||hit.object.userData.disc&&Mat
 
 let mid=null,lid=null,ox,oy,lx,ly,fid=null;
 function stick(x,y,kx,ky){$('base').style.left=x+'px';$('base').style.top=y+'px';$('knob').style.left=kx+'px';$('knob').style.top=ky+'px';}
-function rest(){const x=90,y=innerHeight-100;stick(x,y,x,y);}
+function rest(){const x=90,y=innerHeight-(innerWidth>innerHeight?72:100);stick(x,y,x,y);}
 $('move').onpointerdown=e=>{if(mid!==null)return;mid=e.pointerId;$('move').setPointerCapture(mid);ox=e.clientX;oy=e.clientY;stick(ox,oy,ox,oy);};
 $('move').onpointermove=e=>{if(e.pointerId!==mid)return;let dx=e.clientX-ox,dy=e.clientY-oy;const l=Math.hypot(dx,dy),k=l>50?50/l:1;dx*=k;dy*=k;jx=dx/50;jy=dy/50;stick(ox,oy,ox+dx,oy+dy);};
 function endMove(e){if(e.pointerId===mid){mid=null;jx=jy=0;rest();}}
@@ -1211,6 +1213,7 @@ function gfxEnd(){if(!post)return;try{const P_=(m,src,to)=>{post.quad.material=m
 P_(post.bright,post.main,post.a);blur(post.a,post.b,1,0);blur(post.b,post.a,0,1);blur(post.a,post.c,1.5,0);blur(post.c,post.d,0,1.5);
 post.final.uniforms.b.value=post.a.texture;post.final.uniforms.b2.value=post.d.texture;P_(post.final,post.main,null);}catch(e){postFail=true;dropPost();}}
 sky.material.vertexShader=SKY_VS;sky.material.fragmentShader=SKY_FS;sky.material.needsUpdate=true;
+gun.scale.setScalar(.76);
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);applyCfg();audioTick();netTick(Math.min(.1,(now-last)/1000),now);world(now);fx(now,(now-last)/1000);const dt=Math.min(.033,(now-last)/1000);last=now;const menu=$('start').style.display!=='none';
 if(menu||reload||P.hp<=0||buying>0||W!==WEAPONS[4])zoom=false;
